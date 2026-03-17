@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT N5 — Belajar Kosakata</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #22223a;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e85d5d;
+    --accent2: #f5a623;
+    --accent3: #5de8b0;
+    --text: #f0f0f5;
+    --text2: #9090aa;
+    --text3: #5a5a72;
+    --red: #e85d5d;
+    --blue: #5da8e8;
+    --green: #5de8b0;
+    --purple: #b05de8;
+    --yellow: #e8d05d;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* AMBIENT GLOW */
+  .glow-top {
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(232,93,93,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-badge {
+    background: var(--accent);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .logo-text {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1rem;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    background: none;
+    border: none;
+    color: var(--text2);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--surface3); color: var(--text); }
+
+  .progress-global {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+
+  .progress-bar-mini {
+    width: 80px;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-mini-fill {
+    height: 100%;
+    background: var(--accent3);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* PAGES */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  /* HERO - BERANDA */
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+  }
+
+  .hero-kana {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 5rem;
+    font-weight: 300;
+    color: var(--accent);
+    opacity: 0.15;
+    line-height: 1;
+    margin-bottom: -2rem;
+    user-select: none;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-sub {
+    color: var(--text2);
+    font-size: 0.95rem;
+    font-weight: 400;
+    margin-bottom: 2.5rem;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 2rem;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--cat-color, var(--accent)) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cat-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
+  .cat-card:hover::before { opacity: 0.06; }
+
+  .cat-emoji { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+  .cat-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .cat-count { font-size: 0.78rem; color: var(--text2); }
+  .cat-progress-bar {
+    margin-top: 10px;
+    height: 3px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .cat-progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--cat-color, var(--accent));
+    transition: width 0.5s ease;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .section-title h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .section-title .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* VOCAB PAGE */
+  .vocab-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: rgba(232,93,93,0.4); }
+  .search-box::placeholder { color: var(--text3); }
+
+  .filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .filter-select:focus { border-color: rgba(232,93,93,0.4); }
+  .filter-select option { background: var(--surface2); }
+
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); background: var(--surface3); }
+  .btn-green { background: var(--green); color: #0a0f0a; }
+  .btn-blue { background: var(--blue); color: #0a0a15; }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .vocab-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .vocab-card:hover {
+    border-color: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .vocab-card.learned {
+    border-color: rgba(93,232,176,0.2);
+    background: linear-gradient(135deg, rgba(93,232,176,0.04) 0%, var(--surface) 100%);
+  }
+
+  .vocab-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .vocab-kanji {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .vocab-learn-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .vocab-learn-btn:hover { background: var(--surface3); color: var(--text); }
+  .vocab-learn-btn.learned { background: rgba(93,232,176,0.15); border-color: rgba(93,232,176,0.3); color: var(--green); }
+
+  .vocab-reading {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+
+  .vocab-meaning {
+    font-size: 0.85rem;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  .vocab-pos {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-top: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .pos-noun { background: rgba(93,168,232,0.12); color: var(--blue); }
+  .pos-verb { background: rgba(232,93,93,0.12); color: var(--red); }
+  .pos-adj { background: rgba(176,93,232,0.12); color: var(--purple); }
+  .pos-adv { background: rgba(232,208,93,0.12); color: var(--yellow); }
+  .pos-part { background: rgba(93,232,176,0.12); color: var(--green); }
+  .pos-other { background: rgba(255,255,255,0.05); color: var(--text2); }
+
+  .vocab-count-info {
+    color: var(--text2);
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+  }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover { background: var(--surface3); color: var(--text); }
+  .page-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* FLASHCARD */
+  .flashcard-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 0;
+  }
+
+  .flashcard-meta {
+    color: var(--text2);
+    font-size: 0.82rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .flashcard-wrapper {
+    perspective: 1000px;
+    width: 100%;
+    max-width: 500px;
+    height: 300px;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+  }
+
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .flashcard-front {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  }
+
+  .flashcard-back {
+    background: linear-gradient(135deg, var(--surface2) 0%, rgba(232,93,93,0.08) 100%);
+    transform: rotateY(180deg);
+    border-color: rgba(232,93,93,0.2);
+  }
+
+  .flashcard-kanji {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .flashcard-hint {
+    color: var(--text3);
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .flashcard-reading {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    font-weight: 300;
+  }
+
+  .flashcard-meaning {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .flashcard-pos-tag {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin-top: 0.5rem;
+  }
+
+  .flashcard-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .fc-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 12px 28px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .fc-btn:hover { background: var(--surface3); color: var(--text); }
+  .fc-btn-know { border-color: rgba(93,232,176,0.3); color: var(--green); }
+  .fc-btn-know:hover { background: rgba(93,232,176,0.1); }
+  .fc-btn-again { border-color: rgba(232,93,93,0.3); color: var(--red); }
+  .fc-btn-again:hover { background: rgba(232,93,93,0.1); }
+
+  .fc-progress {
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 1.5rem;
+  }
+
+  .fc-progress-track {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .fc-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .fc-category-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .fc-cat-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .fc-cat-btn:hover { background: var(--surface3); color: var(--text); }
+  .fc-cat-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* QUIZ */
+  .quiz-area {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 0;
+  }
+
+  .quiz-progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent3);
+  }
+
+  .quiz-question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-q-type {
+    font-size: 0.72rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-q-word {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-q-hint {
+    font-size: 0.82rem;
+    color: var(--text3);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .quiz-opt:hover:not(.disabled) { background: var(--surface3); border-color: rgba(255,255,255,0.12); }
+  .quiz-opt.correct { background: rgba(93,232,176,0.12); border-color: rgba(93,232,176,0.4); color: var(--green); }
+  .quiz-opt.wrong { background: rgba(232,93,93,0.1); border-color: rgba(232,93,93,0.3); color: var(--red); }
+  .quiz-opt.disabled { cursor: default; }
+
+  .quiz-feedback {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 14px;
+    margin-top: 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .quiz-feedback.correct { background: rgba(93,232,176,0.1); color: var(--green); }
+  .quiz-feedback.wrong { background: rgba(232,93,93,0.08); color: var(--red); }
+
+  .quiz-next-btn {
+    display: block;
+    margin: 1rem auto 0;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .quiz-next-btn:hover { opacity: 0.85; }
+
+  .quiz-result {
+    text-align: center;
+    padding: 3rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+
+  .result-big-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .quiz-type-selector {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .quiz-mode-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .quiz-mode-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* HIRAGANA/KATAKANA TABLE */
+  .kana-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+  }
+
+  .kana-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .kana-cell:hover { border-color: rgba(232,93,93,0.3); background: var(--surface2); }
+
+  .kana-big {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.6rem;
+    display: block;
+    line-height: 1.1;
+  }
+
+  .kana-rom {
+    font-size: 0.68rem;
+    color: var(--text3);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* TABS inside pages */
+  .inner-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .inner-tab {
+    background: none;
+    border: none;
+    color: var(--text2);
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .inner-tab:hover { color: var(--text); }
+  .inner-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .inner-page { display: none; }
+  .inner-page.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    main { padding: 1rem; }
+    .hero-title { font-size: 2.5rem; }
+    .hero-kana { font-size: 3rem; }
+    .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .quiz-options { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state p { font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<div class="glow-top"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-badge">N5</span>
+      <span class="logo-text">日本語能力試験</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('beranda')">🏠 Beranda</button>
+      <button class="nav-tab" onclick="showPage('kosakata')">📚 Kosakata</button>
+      <button class="nav-tab" onclick="showPage('flashcard')">🃏 Flashcard</button>
+      <button class="nav-tab" onclick="showPage('quiz')">✏️ Kuis</button>
+      <button class="nav-tab" onclick="showPage('kana')">あ Kana</button>
+    </nav>
+    <div class="progress-global">
+      <span id="header-progress-text">0 dipelajari</span>
+      <div class="progress-bar-mini">
+        <div class="progress-bar-mini-fill" id="header-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- BERANDA -->
+<div class="page active" id="page-beranda">
+  <div class="hero">
+    <div class="hero-kana">にほんご</div>
+    <h1 class="hero-title">JLPT N5 VOCABULARY</h1>
+    <p class="hero-sub">Kuasai 800+ kosakata dasar Bahasa Jepang untuk lulus JLPT N5</p>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">800+</div>
+        <div class="stat-label">Total Kosakata</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-learned">0</div>
+        <div class="stat-label">Dipelajari</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-percent">0%</div>
+        <div class="stat-label">Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">14</div>
+        <div class="stat-label">Kategori</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>Kategori Kosakata</h2>
+    <span class="badge">14 kategori</span>
+  </div>
+
+  <div class="category-grid" id="category-grid"></div>
+
+  <div class="section-title" style="margin-top:3rem">
+    <h2>Mulai Belajar</h2>
+  </div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap">
+    <button class="btn" onclick="showPage('kosakata')">📚 Lihat Semua Kosakata</button>
+    <button class="btn btn-ghost" onclick="showPage('flashcard')">🃏 Mulai Flashcard</button>
+    <button class="btn btn-ghost" onclick="showPage('quiz')">✏️ Mulai Kuis</button>
+  </div>
+</div>
+
+<!-- KOSAKATA -->
+<div class="page" id="page-kosakata">
+  <div class="section-title">
+    <h2>Kosakata N5</h2>
+    <span class="badge" id="vocab-count-badge">800+ kata</span>
+  </div>
+
+  <div class="vocab-controls">
+    <input type="text" class="search-box" id="search-input" placeholder="Cari kata, arti, atau romaji..." oninput="filterVocab()">
+    <select class="filter-select" id="cat-filter" onchange="filterVocab()">
+      <option value="all">Semua Kategori</option>
+    </select>
+    <select class="filter-select" id="pos-filter" onchange="filterVocab()">
+      <option value="all">Semua Jenis</option>
+      <option value="Nomina">Kata Benda</option>
+      <option value="Verba">Kata Kerja</option>
+      <option value="Adjektiva">Kata Sifat</option>
+      <option value="Adverbia">Kata Keterangan</option>
+      <option value="Partikel">Partikel</option>
+    </select>
+    <select class="filter-select" id="status-filter" onchange="filterVocab()">
+      <option value="all">Semua Status</option>
+      <option value="learned">Sudah Dipelajari</option>
+      <option value="notlearned">Belum Dipelajari</option>
+    </select>
+    <button class="btn btn-ghost" onclick="resetFilters()">Reset</button>
+  </div>
+
+  <p class="vocab-count-info" id="vocab-count-info"></p>
+  <div class="vocab-grid" id="vocab-grid"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- FLASHCARD -->
+<div class="page" id="page-flashcard">
+  <div class="section-title">
+    <h2>Flashcard</h2>
+    <span class="badge">Mode Belajar</span>
+  </div>
+
+  <div class="flashcard-area">
+    <div class="fc-category-select" id="fc-category-select"></div>
+
+    <div class="fc-progress" id="fc-progress-wrapper">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text2);margin-bottom:6px">
+        <span id="fc-progress-label">0 / 0</span>
+        <span id="fc-score-label">✓ 0  ✗ 0</span>
+      </div>
+      <div class="fc-progress-track">
+        <div class="fc-progress-fill" id="fc-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="flashcard-meta" id="fc-meta">Klik kartu untuk membalik</div>
+
+    <div class="flashcard-wrapper" onclick="flipCard()" id="fc-wrapper">
+      <div class="flashcard-inner" id="fc-inner">
+        <div class="flashcard-face flashcard-front" id="fc-front">
+          <div class="flashcard-kanji" id="fc-kanji">日本語</div>
+          <div class="flashcard-reading" id="fc-reading">にほんご</div>
+          <div class="flashcard-hint">↻ Klik untuk lihat arti</div>
+        </div>
+        <div class="flashcard-face flashcard-back" id="fc-back">
+          <div class="flashcard-reading" id="fc-back-reading">にほんご</div>
+          <div class="flashcard-meaning" id="fc-meaning">Bahasa Jepang</div>
+          <span class="flashcard-pos-tag pos-noun" id="fc-pos-tag">Nomina</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard-controls">
+      <button class="fc-btn fc-btn-again" onclick="fcAnswer(false)">✗ Ulangi</button>
+      <button class="fc-btn" onclick="shuffleFlashcards()" title="Acak">⇌</button>
+      <button class="fc-btn fc-btn-know" onclick="fcAnswer(true)">✓ Tahu</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="section-title">
+    <h2>Kuis</h2>
+    <span class="badge">Uji Kemampuan</span>
+  </div>
+
+  <div class="quiz-area">
+    <div id="quiz-setup">
+      <p style="color:var(--text2);margin-bottom:1.5rem;font-size:0.9rem">Pilih mode kuis dan mulai ujian kosakata N5 kamu:</p>
+
+      <div style="margin-bottom:1.5rem">
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Tipe Soal</p>
+        <div class="quiz-type-selector">
+          <button class="quiz-mode-btn active" data-mode="jp-id" onclick="setQuizMode(this,'jp-id')">Jepang → Indonesia</button>
+          <button class="quiz-mode-btn" data-mode="id-jp" onclick="setQuizMode(this,'id-jp')">Indonesia → Jepang</button>
+          <button class="quiz-mode-btn" data-mode="reading" onclick="setQuizMode(this,'reading')">Kanji → Bacaan</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.5rem">
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Kategori</p>
+        <div class="quiz-type-selector" id="quiz-cat-select"></div>
+      </div>
+
+      <div style="margin-bottom:2rem">
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Jumlah Soal</p>
+        <div class="quiz-type-selector">
+          <button class="quiz-mode-btn active" data-n="10" onclick="setQuizN(this,10)">10 Soal</button>
+          <button class="quiz-mode-btn" data-n="20" onclick="setQuizN(this,20)">20 Soal</button>
+          <button class="quiz-mode-btn" data-n="30" onclick="setQuizN(this,30)">30 Soal</button>
+        </div>
+      </div>
+
+      <button class="btn" style="width:100%;padding:14px;font-size:1rem" onclick="startQuiz()">Mulai Kuis →</button>
+    </div>
+
+    <div id="quiz-game" style="display:none">
+      <div class="quiz-progress-row">
+        <span style="color:var(--text2);font-size:0.85rem" id="quiz-progress-text">1 / 10</span>
+        <span class="quiz-score-badge" id="quiz-score-badge">Skor: 0</span>
+      </div>
+      <div class="fc-progress-track" style="margin-bottom:1.5rem">
+        <div class="fc-progress-fill" id="quiz-progress-fill" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-question-card">
+        <div class="quiz-q-type" id="quiz-q-type">Apa arti kata berikut?</div>
+        <div class="quiz-q-word" id="quiz-q-word">食べる</div>
+        <div class="quiz-q-hint" id="quiz-q-hint">たべる</div>
+      </div>
+
+      <div class="quiz-options" id="quiz-options"></div>
+      <div id="quiz-feedback" style="display:none" class="quiz-feedback"></div>
+      <button class="quiz-next-btn" id="quiz-next-btn" style="display:none" onclick="nextQuestion()">Soal Berikutnya →</button>
+    </div>
+
+    <div id="quiz-result" style="display:none">
+      <div class="quiz-result">
+        <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem">HASIL KUIS</div>
+        <div class="result-big-num" id="result-num">8/10</div>
+        <div style="font-size:1rem;color:var(--text2);margin:0.5rem 0 2rem" id="result-label">Bagus sekali!</div>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn" onclick="restartQuiz()">Coba Lagi</button>
+          <button class="btn btn-ghost" onclick="backToSetup()">Ubah Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KANA -->
+<div class="page" id="page-kana">
+  <div class="section-title">
+    <h2>Hiragana & Katakana</h2>
+    <span class="badge">Referensi Cepat</span>
+  </div>
+
+  <div class="inner-tabs">
+    <button class="inner-tab active" onclick="showKana('hiragana',this)">あ Hiragana</button>
+    <button class="inner-tab" onclick="showKana('katakana',this)">ア Katakana</button>
+  </div>
+
+  <div class="inner-page active" id="kana-hiragana">
+    <div class="kana-grid" id="hiragana-grid"></div>
+  </div>
+  <div class="inner-page" id="kana-katakana">
+    <div class="kana-grid" id="katakana-grid"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===================== DATA KOSAKATA N5 =====================
+// Kategori dengan warna
+const CATEGORIES = {
+  "Angka & Waktu": { emoji: "🔢", color: "#5da8e8" },
+  "Orang & Keluarga": { emoji: "👨‍👩‍👧", color: "#e85d9e" },
+  "Tubuh": { emoji: "🫀", color: "#e85d5d" },
+  "Makanan & Minuman": { emoji: "🍱", color: "#f5a623" },
+  "Alam & Cuaca": { emoji: "🌿", color: "#5de8b0" },
+  "Tempat & Arah": { emoji: "🗾", color: "#5de8d8" },
+  "Kata Kerja Umum": { emoji: "⚡", color: "#e8d05d" },
+  "Kata Sifat": { emoji: "✨", color: "#b05de8" },
+  "Kata Keterangan": { emoji: "💬", color: "#e8a05d" },
+  "Warna & Bentuk": { emoji: "🎨", color: "#5d9ee8" },
+  "Transportasi": { emoji: "🚃", color: "#8de85d" },
+  "Benda Sehari-hari": { emoji: "🏠", color: "#e8d05d" },
+  "Sekolah & Kerja": { emoji: "📝", color: "#5d8de8" },
+  "Partikel & Ekspresi": { emoji: "💭", color: "#e88d5d" },
+};
+
+const VOCAB_DATA = [
+  // ANGKA & WAKTU
+  {k:"一",r:"いち",m:"satu",p:"Nomina",c:"Angka & Waktu"},{k:"二",r:"に",m:"dua",p:"Nomina",c:"Angka & Waktu"},{k:"三",r:"さん",m:"tiga",p:"Nomina",c:"Angka & Waktu"},{k:"四",r:"し/よん",m:"empat",p:"Nomina",c:"Angka & Waktu"},{k:"五",r:"ご",m:"lima",p:"Nomina",c:"Angka & Waktu"},{k:"六",r:"ろく",m:"enam",p:"Nomina",c:"Angka & Waktu"},{k:"七",r:"しち/なな",m:"tujuh",p:"Nomina",c:"Angka & Waktu"},{k:"八",r:"はち",m:"delapan",p:"Nomina",c:"Angka & Waktu"},{k:"九",r:"く/きゅう",m:"sembilan",p:"Nomina",c:"Angka & Waktu"},{k:"十",r:"じゅう",m:"sepuluh",p:"Nomina",c:"Angka & Waktu"},
+  {k:"百",r:"ひゃく",m:"seratus",p:"Nomina",c:"Angka & Waktu"},{k:"千",r:"せん",m:"seribu",p:"Nomina",c:"Angka & Waktu"},{k:"万",r:"まん",m:"sepuluh ribu",p:"Nomina",c:"Angka & Waktu"},
+  {k:"今日",r:"きょう",m:"hari ini",p:"Nomina",c:"Angka & Waktu"},{k:"明日",r:"あした",m:"besok",p:"Nomina",c:"Angka & Waktu"},{k:"昨日",r:"きのう",m:"kemarin",p:"Nomina",c:"Angka & Waktu"},{k:"今",r:"いま",m:"sekarang",p:"Nomina",c:"Angka & Waktu"},{k:"朝",r:"あさ",m:"pagi",p:"Nomina",c:"Angka & Waktu"},{k:"昼",r:"ひる",m:"siang",p:"Nomina",c:"Angka & Waktu"},{k:"夜",r:"よる",m:"malam",p:"Nomina",c:"Angka & Waktu"},
+  {k:"午前",r:"ごぜん",m:"sebelum tengah hari (AM)",p:"Nomina",c:"Angka & Waktu"},{k:"午後",r:"ごご",m:"setelah tengah hari (PM)",p:"Nomina",c:"Angka & Waktu"},{k:"時間",r:"じかん",m:"waktu / jam",p:"Nomina",c:"Angka & Waktu"},{k:"分",r:"ふん/ぷん",m:"menit",p:"Nomina",c:"Angka & Waktu"},{k:"秒",r:"びょう",m:"detik",p:"Nomina",c:"Angka & Waktu"},
+  {k:"月曜日",r:"げつようび",m:"Senin",p:"Nomina",c:"Angka & Waktu"},{k:"火曜日",r:"かようび",m:"Selasa",p:"Nomina",c:"Angka & Waktu"},{k:"水曜日",r:"すいようび",m:"Rabu",p:"Nomina",c:"Angka & Waktu"},{k:"木曜日",r:"もくようび",m:"Kamis",p:"Nomina",c:"Angka & Waktu"},{k:"金曜日",r:"きんようび",m:"Jumat",p:"Nomina",c:"Angka & Waktu"},{k:"土曜日",r:"どようび",m:"Sabtu",p:"Nomina",c:"Angka & Waktu"},{k:"日曜日",r:"にちようび",m:"Minggu",p:"Nomina",c:"Angka & Waktu"},
+  {k:"先週",r:"せんしゅう",m:"minggu lalu",p:"Nomina",c:"Angka & Waktu"},{k:"今週",r:"こんしゅう",m:"minggu ini",p:"Nomina",c:"Angka & Waktu"},{k:"来週",r:"らいしゅう",m:"minggu depan",p:"Nomina",c:"Angka & Waktu"},{k:"先月",r:"せんげつ",m:"bulan lalu",p:"Nomina",c:"Angka & Waktu"},{k:"今月",r:"こんげつ",m:"bulan ini",p:"Nomina",c:"Angka & Waktu"},{k:"来月",r:"らいげつ",m:"bulan depan",p:"Nomina",c:"Angka & Waktu"},
+  {k:"去年",r:"きょねん",m:"tahun lalu",p:"Nomina",c:"Angka & Waktu"},{k:"今年",r:"ことし",m:"tahun ini",p:"Nomina",c:"Angka & Waktu"},{k:"来年",r:"らいねん",m:"tahun depan",p:"Nomina",c:"Angka & Waktu"},
+  {k:"毎日",r:"まいにち",m:"setiap hari",p:"Adverbia",c:"Angka & Waktu"},{k:"毎朝",r:"まいあさ",m:"setiap pagi",p:"Adverbia",c:"Angka & Waktu"},{k:"毎晩",r:"まいばん",m:"setiap malam",p:"Adverbia",c:"Angka & Waktu"},{k:"毎週",r:"まいしゅう",m:"setiap minggu",p:"Adverbia",c:"Angka & Waktu"},
+  {k:"一月",r:"いちがつ",m:"Januari",p:"Nomina",c:"Angka & Waktu"},{k:"二月",r:"にがつ",m:"Februari",p:"Nomina",c:"Angka & Waktu"},{k:"三月",r:"さんがつ",m:"Maret",p:"Nomina",c:"Angka & Waktu"},{k:"四月",r:"しがつ",m:"April",p:"Nomina",c:"Angka & Waktu"},{k:"五月",r:"ごがつ",m:"Mei",p:"Nomina",c:"Angka & Waktu"},{k:"六月",r:"ろくがつ",m:"Juni",p:"Nomina",c:"Angka & Waktu"},{k:"七月",r:"しちがつ",m:"Juli",p:"Nomina",c:"Angka & Waktu"},{k:"八月",r:"はちがつ",m:"Agustus",p:"Nomina",c:"Angka & Waktu"},{k:"九月",r:"くがつ",m:"September",p:"Nomina",c:"Angka & Waktu"},{k:"十月",r:"じゅうがつ",m:"Oktober",p:"Nomina",c:"Angka & Waktu"},{k:"十一月",r:"じゅういちがつ",m:"November",p:"Nomina",c:"Angka & Waktu"},{k:"十二月",r:"じゅうにがつ",m:"Desember",p:"Nomina",c:"Angka & Waktu"},
+
+  // ORANG & KELUARGA
+  {k:"人",r:"ひと",m:"orang / manusia",p:"Nomina",c:"Orang & Keluarga"},{k:"男",r:"おとこ",m:"pria / laki-laki",p:"Nomina",c:"Orang & Keluarga"},{k:"女",r:"おんな",m:"wanita / perempuan",p:"Nomina",c:"Orang & Keluarga"},{k:"子供",r:"こども",m:"anak",p:"Nomina",c:"Orang & Keluarga"},{k:"男の子",r:"おとこのこ",m:"anak laki-laki",p:"Nomina",c:"Orang & Keluarga"},{k:"女の子",r:"おんなのこ",m:"anak perempuan",p:"Nomina",c:"Orang & Keluarga"},
+  {k:"父",r:"ちち",m:"ayah (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"母",r:"はは",m:"ibu (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"兄",r:"あに",m:"kakak laki-laki (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"姉",r:"あね",m:"kakak perempuan (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"弟",r:"おとうと",m:"adik laki-laki",p:"Nomina",c:"Orang & Keluarga"},{k:"妹",r:"いもうと",m:"adik perempuan",p:"Nomina",c:"Orang & Keluarga"},
+  {k:"お父さん",r:"おとうさん",m:"ayah (orang lain)",p:"Nomina",c:"Orang & Keluarga"},{k:"お母さん",r:"おかあさん",m:"ibu (orang lain)",p:"Nomina",c:"Orang & Keluarga"},{k:"お兄さん",r:"おにいさん",m:"kakak laki-laki (orang lain)",p:"Nomina",c:"Orang & Keluarga"},{k:"お姉さん",r:"おねえさん",m:"kakak perempuan (orang lain)",p:"Nomina",c:"Orang & Keluarga"},
+  {k:"祖父",r:"そふ",m:"kakek (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"祖母",r:"そぼ",m:"nenek (sendiri)",p:"Nomina",c:"Orang & Keluarga"},{k:"おじいさん",r:"おじいさん",m:"kakek (orang lain)",p:"Nomina",c:"Orang & Keluarga"},{k:"おばあさん",r:"おばあさん",m:"nenek (orang lain)",p:"Nomina",c:"Orang & Keluarga"},
+  {k:"友達",r:"ともだち",m:"teman",p:"Nomina",c:"Orang & Keluarga"},{k:"先生",r:"せんせい",m:"guru / dokter / ahli",p:"Nomina",c:"Orang & Keluarga"},{k:"学生",r:"がくせい",m:"pelajar",p:"Nomina",c:"Orang & Keluarga"},{k:"留学生",r:"りゅうがくせい",m:"pelajar asing",p:"Nomina",c:"Orang & Keluarga"},{k:"会社員",r:"かいしゃいん",m:"karyawan perusahaan",p:"Nomina",c:"Orang & Keluarga"},
+  {k:"私",r:"わたし",m:"saya (formal)",p:"Nomina",c:"Orang & Keluarga"},{k:"僕",r:"ぼく",m:"saya (pria, informal)",p:"Nomina",c:"Orang & Keluarga"},{k:"あなた",r:"あなた",m:"kamu / anda",p:"Nomina",c:"Orang & Keluarga"},{k:"彼",r:"かれ",m:"dia (laki-laki)",p:"Nomina",c:"Orang & Keluarga"},{k:"彼女",r:"かのじょ",m:"dia (perempuan) / pacar",p:"Nomina",c:"Orang & Keluarga"},
+
+  // TUBUH
+  {k:"体",r:"からだ",m:"tubuh",p:"Nomina",c:"Tubuh"},{k:"頭",r:"あたま",m:"kepala",p:"Nomina",c:"Tubuh"},{k:"顔",r:"かお",m:"wajah",p:"Nomina",c:"Tubuh"},{k:"目",r:"め",m:"mata",p:"Nomina",c:"Tubuh"},{k:"耳",r:"みみ",m:"telinga",p:"Nomina",c:"Tubuh"},{k:"鼻",r:"はな",m:"hidung",p:"Nomina",c:"Tubuh"},{k:"口",r:"くち",m:"mulut",p:"Nomina",c:"Tubuh"},{k:"歯",r:"は",m:"gigi",p:"Nomina",c:"Tubuh"},{k:"舌",r:"した",m:"lidah",p:"Nomina",c:"Tubuh"},{k:"首",r:"くび",m:"leher",p:"Nomina",c:"Tubuh"},
+  {k:"肩",r:"かた",m:"bahu",p:"Nomina",c:"Tubuh"},{k:"胸",r:"むね",m:"dada",p:"Nomina",c:"Tubuh"},{k:"背中",r:"せなか",m:"punggung",p:"Nomina",c:"Tubuh"},{k:"腰",r:"こし",m:"pinggang",p:"Nomina",c:"Tubuh"},{k:"腹",r:"おなか",m:"perut",p:"Nomina",c:"Tubuh"},{k:"手",r:"て",m:"tangan",p:"Nomina",c:"Tubuh"},{k:"指",r:"ゆび",m:"jari",p:"Nomina",c:"Tubuh"},{k:"足",r:"あし",m:"kaki",p:"Nomina",c:"Tubuh"},{k:"髪",r:"かみ",m:"rambut",p:"Nomina",c:"Tubuh"},{k:"心",r:"こころ",m:"hati / jiwa",p:"Nomina",c:"Tubuh"},
+
+  // MAKANAN & MINUMAN
+  {k:"食べ物",r:"たべもの",m:"makanan",p:"Nomina",c:"Makanan & Minuman"},{k:"飲み物",r:"のみもの",m:"minuman",p:"Nomina",c:"Makanan & Minuman"},{k:"ご飯",r:"ごはん",m:"nasi / makan",p:"Nomina",c:"Makanan & Minuman"},{k:"パン",r:"パン",m:"roti",p:"Nomina",c:"Makanan & Minuman"},{k:"肉",r:"にく",m:"daging",p:"Nomina",c:"Makanan & Minuman"},{k:"魚",r:"さかな",m:"ikan",p:"Nomina",c:"Makanan & Minuman"},{k:"野菜",r:"やさい",m:"sayuran",p:"Nomina",c:"Makanan & Minuman"},{k:"果物",r:"くだもの",m:"buah-buahan",p:"Nomina",c:"Makanan & Minuman"},
+  {k:"卵",r:"たまご",m:"telur",p:"Nomina",c:"Makanan & Minuman"},{k:"牛乳",r:"ぎゅうにゅう",m:"susu sapi",p:"Nomina",c:"Makanan & Minuman"},{k:"お茶",r:"おちゃ",m:"teh",p:"Nomina",c:"Makanan & Minuman"},{k:"水",r:"みず",m:"air",p:"Nomina",c:"Makanan & Minuman"},{k:"お酒",r:"おさけ",m:"minuman beralkohol / sake",p:"Nomina",c:"Makanan & Minuman"},{k:"コーヒー",r:"コーヒー",m:"kopi",p:"Nomina",c:"Makanan & Minuman"},{k:"ジュース",r:"ジュース",m:"jus",p:"Nomina",c:"Makanan & Minuman"},
+  {k:"朝食",r:"ちょうしょく",m:"sarapan",p:"Nomina",c:"Makanan & Minuman"},{k:"昼食",r:"ちゅうしょく",m:"makan siang",p:"Nomina",c:"Makanan & Minuman"},{k:"夕食",r:"ゆうしょく",m:"makan malam",p:"Nomina",c:"Makanan & Minuman"},{k:"砂糖",r:"さとう",m:"gula",p:"Nomina",c:"Makanan & Minuman"},{k:"塩",r:"しお",m:"garam",p:"Nomina",c:"Makanan & Minuman"},{k:"醤油",r:"しょうゆ",m:"kecap asin",p:"Nomina",c:"Makanan & Minuman"},{k:"米",r:"こめ",m:"beras",p:"Nomina",c:"Makanan & Minuman"},
+  {k:"りんご",r:"りんご",m:"apel",p:"Nomina",c:"Makanan & Minuman"},{k:"みかん",r:"みかん",m:"jeruk mandarin",p:"Nomina",c:"Makanan & Minuman"},{k:"バナナ",r:"バナナ",m:"pisang",p:"Nomina",c:"Makanan & Minuman"},{k:"トマト",r:"トマト",m:"tomat",p:"Nomina",c:"Makanan & Minuman"},{k:"にんじん",r:"にんじん",m:"wortel",p:"Nomina",c:"Makanan & Minuman"},
+
+  // ALAM & CUACA
+  {k:"天気",r:"てんき",m:"cuaca",p:"Nomina",c:"Alam & Cuaca"},{k:"空",r:"そら",m:"langit",p:"Nomina",c:"Alam & Cuaca"},{k:"雨",r:"あめ",m:"hujan",p:"Nomina",c:"Alam & Cuaca"},{k:"雪",r:"ゆき",m:"salju",p:"Nomina",c:"Alam & Cuaca"},{k:"風",r:"かぜ",m:"angin",p:"Nomina",c:"Alam & Cuaca"},{k:"雲",r:"くも",m:"awan",p:"Nomina",c:"Alam & Cuaca"},{k:"太陽",r:"たいよう",m:"matahari",p:"Nomina",c:"Alam & Cuaca"},{k:"月",r:"つき",m:"bulan",p:"Nomina",c:"Alam & Cuaca"},{k:"星",r:"ほし",m:"bintang",p:"Nomina",c:"Alam & Cuaca"},
+  {k:"山",r:"やま",m:"gunung",p:"Nomina",c:"Alam & Cuaca"},{k:"川",r:"かわ",m:"sungai",p:"Nomina",c:"Alam & Cuaca"},{k:"海",r:"うみ",m:"laut",p:"Nomina",c:"Alam & Cuaca"},{k:"池",r:"いけ",m:"kolam",p:"Nomina",c:"Alam & Cuaca"},{k:"森",r:"もり",m:"hutan",p:"Nomina",c:"Alam & Cuaca"},{k:"花",r:"はな",m:"bunga",p:"Nomina",c:"Alam & Cuaca"},{k:"木",r:"き",m:"pohon",p:"Nomina",c:"Alam & Cuaca"},{k:"草",r:"くさ",m:"rumput",p:"Nomina",c:"Alam & Cuaca"},{k:"葉",r:"は",m:"daun",p:"Nomina",c:"Alam & Cuaca"},
+  {k:"犬",r:"いぬ",m:"anjing",p:"Nomina",c:"Alam & Cuaca"},{k:"猫",r:"ねこ",m:"kucing",p:"Nomina",c:"Alam & Cuaca"},{k:"鳥",r:"とり",m:"burung",p:"Nomina",c:"Alam & Cuaca"},{k:"魚",r:"さかな",m:"ikan",p:"Nomina",c:"Alam & Cuaca"},{k:"虫",r:"むし",m:"serangga / bug",p:"Nomina",c:"Alam & Cuaca"},
+  {k:"春",r:"はる",m:"musim semi",p:"Nomina",c:"Alam & Cuaca"},{k:"夏",r:"なつ",m:"musim panas",p:"Nomina",c:"Alam & Cuaca"},{k:"秋",r:"あき",m:"musim gugur",p:"Nomina",c:"Alam & Cuaca"},{k:"冬",r:"ふゆ",m:"musim dingin",p:"Nomina",c:"Alam & Cuaca"},
+
+  // TEMPAT & ARAH
+  {k:"日本",r:"にほん",m:"Jepang",p:"Nomina",c:"Tempat & Arah"},{k:"家",r:"いえ/うち",m:"rumah",p:"Nomina",c:"Tempat & Arah"},{k:"学校",r:"がっこう",m:"sekolah",p:"Nomina",c:"Tempat & Arah"},{k:"大学",r:"だいがく",m:"universitas",p:"Nomina",c:"Tempat & Arah"},{k:"図書館",r:"としょかん",m:"perpustakaan",p:"Nomina",c:"Tempat & Arah"},{k:"病院",r:"びょういん",m:"rumah sakit",p:"Nomina",c:"Tempat & Arah"},{k:"銀行",r:"ぎんこう",m:"bank",p:"Nomina",c:"Tempat & Arah"},{k:"郵便局",r:"ゆうびんきょく",m:"kantor pos",p:"Nomina",c:"Tempat & Arah"},
+  {k:"駅",r:"えき",m:"stasiun kereta",p:"Nomina",c:"Tempat & Arah"},{k:"空港",r:"くうこう",m:"bandara",p:"Nomina",c:"Tempat & Arah"},{k:"公園",r:"こうえん",m:"taman",p:"Nomina",c:"Tempat & Arah"},{k:"店",r:"みせ",m:"toko",p:"Nomina",c:"Tempat & Arah"},{k:"レストラン",r:"レストラン",m:"restoran",p:"Nomina",c:"Tempat & Arah"},{k:"スーパー",r:"スーパー",m:"supermarket",p:"Nomina",c:"Tempat & Arah"},{k:"デパート",r:"デパート",m:"department store",p:"Nomina",c:"Tempat & Arah"},
+  {k:"上",r:"うえ",m:"atas",p:"Nomina",c:"Tempat & Arah"},{k:"下",r:"した",m:"bawah",p:"Nomina",c:"Tempat & Arah"},{k:"右",r:"みぎ",m:"kanan",p:"Nomina",c:"Tempat & Arah"},{k:"左",r:"ひだり",m:"kiri",p:"Nomina",c:"Tempat & Arah"},{k:"前",r:"まえ",m:"depan",p:"Nomina",c:"Tempat & Arah"},{k:"後ろ",r:"うしろ",m:"belakang",p:"Nomina",c:"Tempat & Arah"},{k:"中",r:"なか",m:"dalam / tengah",p:"Nomina",c:"Tempat & Arah"},{k:"外",r:"そと",m:"luar",p:"Nomina",c:"Tempat & Arah"},{k:"隣",r:"となり",m:"sebelah",p:"Nomina",c:"Tempat & Arah"},
+  {k:"東",r:"ひがし",m:"timur",p:"Nomina",c:"Tempat & Arah"},{k:"西",r:"にし",m:"barat",p:"Nomina",c:"Tempat & Arah"},{k:"南",r:"みなみ",m:"selatan",p:"Nomina",c:"Tempat & Arah"},{k:"北",r:"きた",m:"utara",p:"Nomina",c:"Tempat & Arah"},
+  {k:"道",r:"みち",m:"jalan",p:"Nomina",c:"Tempat & Arah"},{k:"橋",r:"はし",m:"jembatan",p:"Nomina",c:"Tempat & Arah"},{k:"部屋",r:"へや",m:"kamar / ruangan",p:"Nomina",c:"Tempat & Arah"},
+
+  // KATA KERJA UMUM
+  {k:"食べる",r:"たべる",m:"makan",p:"Verba",c:"Kata Kerja Umum"},{k:"飲む",r:"のむ",m:"minum",p:"Verba",c:"Kata Kerja Umum"},{k:"見る",r:"みる",m:"melihat",p:"Verba",c:"Kata Kerja Umum"},{k:"聞く",r:"きく",m:"mendengar / bertanya",p:"Verba",c:"Kata Kerja Umum"},{k:"話す",r:"はなす",m:"berbicara",p:"Verba",c:"Kata Kerja Umum"},{k:"読む",r:"よむ",m:"membaca",p:"Verba",c:"Kata Kerja Umum"},{k:"書く",r:"かく",m:"menulis",p:"Verba",c:"Kata Kerja Umum"},{k:"買う",r:"かう",m:"membeli",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"行く",r:"いく",m:"pergi",p:"Verba",c:"Kata Kerja Umum"},{k:"来る",r:"くる",m:"datang",p:"Verba",c:"Kata Kerja Umum"},{k:"帰る",r:"かえる",m:"pulang",p:"Verba",c:"Kata Kerja Umum"},{k:"起きる",r:"おきる",m:"bangun tidur",p:"Verba",c:"Kata Kerja Umum"},{k:"寝る",r:"ねる",m:"tidur",p:"Verba",c:"Kata Kerja Umum"},{k:"働く",r:"はたらく",m:"bekerja",p:"Verba",c:"Kata Kerja Umum"},{k:"勉強する",r:"べんきょうする",m:"belajar",p:"Verba",c:"Kata Kerja Umum"},{k:"休む",r:"やすむ",m:"istirahat",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"使う",r:"つかう",m:"menggunakan",p:"Verba",c:"Kata Kerja Umum"},{k:"開ける",r:"あける",m:"membuka",p:"Verba",c:"Kata Kerja Umum"},{k:"閉める",r:"しめる",m:"menutup",p:"Verba",c:"Kata Kerja Umum"},{k:"入る",r:"はいる",m:"masuk",p:"Verba",c:"Kata Kerja Umum"},{k:"出る",r:"でる",m:"keluar",p:"Verba",c:"Kata Kerja Umum"},{k:"上がる",r:"あがる",m:"naik",p:"Verba",c:"Kata Kerja Umum"},{k:"下がる",r:"さがる",m:"turun",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"会う",r:"あう",m:"bertemu",p:"Verba",c:"Kata Kerja Umum"},{k:"待つ",r:"まつ",m:"menunggu",p:"Verba",c:"Kata Kerja Umum"},{k:"持つ",r:"もつ",m:"memegang / membawa",p:"Verba",c:"Kata Kerja Umum"},{k:"作る",r:"つくる",m:"membuat",p:"Verba",c:"Kata Kerja Umum"},{k:"切る",r:"きる",m:"memotong",p:"Verba",c:"Kata Kerja Umum"},{k:"撮る",r:"とる",m:"memotret / mengambil",p:"Verba",c:"Kata Kerja Umum"},{k:"乗る",r:"のる",m:"naik (kendaraan)",p:"Verba",c:"Kata Kerja Umum"},{k:"降りる",r:"おりる",m:"turun (kendaraan)",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"歩く",r:"あるく",m:"berjalan kaki",p:"Verba",c:"Kata Kerja Umum"},{k:"走る",r:"はしる",m:"berlari",p:"Verba",c:"Kata Kerja Umum"},{k:"泳ぐ",r:"およぐ",m:"berenang",p:"Verba",c:"Kata Kerja Umum"},{k:"遊ぶ",r:"あそぶ",m:"bermain",p:"Verba",c:"Kata Kerja Umum"},{k:"歌う",r:"うたう",m:"bernyanyi",p:"Verba",c:"Kata Kerja Umum"},{k:"踊る",r:"おどる",m:"menari",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"洗う",r:"あらう",m:"mencuci",p:"Verba",c:"Kata Kerja Umum"},{k:"掃除する",r:"そうじする",m:"membersihkan",p:"Verba",c:"Kata Kerja Umum"},{k:"料理する",r:"りょうりする",m:"memasak",p:"Verba",c:"Kata Kerja Umum"},{k:"電話する",r:"でんわする",m:"menelepon",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"知る",r:"しる",m:"mengetahui",p:"Verba",c:"Kata Kerja Umum"},{k:"分かる",r:"わかる",m:"mengerti / paham",p:"Verba",c:"Kata Kerja Umum"},{k:"思う",r:"おもう",m:"berpikir / merasa",p:"Verba",c:"Kata Kerja Umum"},{k:"忘れる",r:"わすれる",m:"melupakan",p:"Verba",c:"Kata Kerja Umum"},{k:"覚える",r:"おぼえる",m:"mengingat / menghafal",p:"Verba",c:"Kata Kerja Umum"},
+  {k:"見せる",r:"みせる",m:"memperlihatkan",p:"Verba",c:"Kata Kerja Umum"},{k:"教える",r:"おしえる",m:"mengajar / memberitahu",p:"Verba",c:"Kata Kerja Umum"},{k:"もらう",r:"もらう",m:"menerima",p:"Verba",c:"Kata Kerja Umum"},{k:"あげる",r:"あげる",m:"memberikan",p:"Verba",c:"Kata Kerja Umum"},{k:"くれる",r:"くれる",m:"memberikan (kepada saya)",p:"Verba",c:"Kata Kerja Umum"},
+
+  // KATA SIFAT
+  {k:"大きい",r:"おおきい",m:"besar",p:"Adjektiva",c:"Kata Sifat"},{k:"小さい",r:"ちいさい",m:"kecil",p:"Adjektiva",c:"Kata Sifat"},{k:"長い",r:"ながい",m:"panjang",p:"Adjektiva",c:"Kata Sifat"},{k:"短い",r:"みじかい",m:"pendek",p:"Adjektiva",c:"Kata Sifat"},{k:"高い",r:"たかい",m:"tinggi / mahal",p:"Adjektiva",c:"Kata Sifat"},{k:"低い",r:"ひくい",m:"rendah",p:"Adjektiva",c:"Kata Sifat"},{k:"安い",r:"やすい",m:"murah",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"多い",r:"おおい",m:"banyak",p:"Adjektiva",c:"Kata Sifat"},{k:"少ない",r:"すくない",m:"sedikit",p:"Adjektiva",c:"Kata Sifat"},{k:"新しい",r:"あたらしい",m:"baru",p:"Adjektiva",c:"Kata Sifat"},{k:"古い",r:"ふるい",m:"lama / tua",p:"Adjektiva",c:"Kata Sifat"},{k:"若い",r:"わかい",m:"muda",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"良い",r:"いい/よい",m:"baik / bagus",p:"Adjektiva",c:"Kata Sifat"},{k:"悪い",r:"わるい",m:"buruk / jahat",p:"Adjektiva",c:"Kata Sifat"},{k:"難しい",r:"むずかしい",m:"sulit",p:"Adjektiva",c:"Kata Sifat"},{k:"易しい",r:"やさしい",m:"mudah / baik hati",p:"Adjektiva",c:"Kata Sifat"},{k:"面白い",r:"おもしろい",m:"menarik / lucu",p:"Adjektiva",c:"Kata Sifat"},{k:"つまらない",r:"つまらない",m:"membosankan",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"忙しい",r:"いそがしい",m:"sibuk",p:"Adjektiva",c:"Kata Sifat"},{k:"暇",r:"ひま",m:"senggang / bosan",p:"Adjektiva",c:"Kata Sifat"},{k:"速い",r:"はやい",m:"cepat",p:"Adjektiva",c:"Kata Sifat"},{k:"遅い",r:"おそい",m:"lambat / terlambat",p:"Adjektiva",c:"Kata Sifat"},{k:"近い",r:"ちかい",m:"dekat",p:"Adjektiva",c:"Kata Sifat"},{k:"遠い",r:"とおい",m:"jauh",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"暑い",r:"あつい",m:"panas (cuaca)",p:"Adjektiva",c:"Kata Sifat"},{k:"寒い",r:"さむい",m:"dingin (cuaca)",p:"Adjektiva",c:"Kata Sifat"},{k:"熱い",r:"あつい",m:"panas (benda/suhu)",p:"Adjektiva",c:"Kata Sifat"},{k:"冷たい",r:"つめたい",m:"dingin (benda)",p:"Adjektiva",c:"Kata Sifat"},{k:"辛い",r:"からい",m:"pedas",p:"Adjektiva",c:"Kata Sifat"},{k:"甘い",r:"あまい",m:"manis",p:"Adjektiva",c:"Kata Sifat"},{k:"美味しい",r:"おいしい",m:"enak / lezat",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"嬉しい",r:"うれしい",m:"senang / gembira",p:"Adjektiva",c:"Kata Sifat"},{k:"悲しい",r:"かなしい",m:"sedih",p:"Adjektiva",c:"Kata Sifat"},{k:"楽しい",r:"たのしい",m:"menyenangkan",p:"Adjektiva",c:"Kata Sifat"},{k:"怖い",r:"こわい",m:"menakutkan",p:"Adjektiva",c:"Kata Sifat"},{k:"痛い",r:"いたい",m:"sakit / nyeri",p:"Adjektiva",c:"Kata Sifat"},{k:"眠い",r:"ねむい",m:"mengantuk",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"美しい",r:"うつくしい",m:"indah / cantik",p:"Adjektiva",c:"Kata Sifat"},{k:"可愛い",r:"かわいい",m:"imut / lucu",p:"Adjektiva",c:"Kata Sifat"},{k:"格好いい",r:"かっこいい",m:"keren / gagah",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"親切",r:"しんせつ",m:"ramah / baik hati",p:"Adjektiva",c:"Kata Sifat"},{k:"丁寧",r:"ていねい",m:"sopan / teliti",p:"Adjektiva",c:"Kata Sifat"},{k:"元気",r:"げんき",m:"sehat / bersemangat",p:"Adjektiva",c:"Kata Sifat"},{k:"大丈夫",r:"だいじょうぶ",m:"tidak apa-apa / aman",p:"Adjektiva",c:"Kata Sifat"},{k:"大切",r:"たいせつ",m:"penting / berharga",p:"Adjektiva",c:"Kata Sifat"},
+  {k:"静か",r:"しずか",m:"tenang / sepi",p:"Adjektiva",c:"Kata Sifat"},{k:"賑やか",r:"にぎやか",m:"ramai / meriah",p:"Adjektiva",c:"Kata Sifat"},{k:"きれい",r:"きれい",m:"cantik / bersih",p:"Adjektiva",c:"Kata Sifat"},{k:"汚い",r:"きたない",m:"kotor / jorok",p:"Adjektiva",c:"Kata Sifat"},
+
+  // KATA KETERANGAN
+  {k:"とても",r:"とても",m:"sangat",p:"Adverbia",c:"Kata Keterangan"},{k:"少し",r:"すこし",m:"sedikit",p:"Adverbia",c:"Kata Keterangan"},{k:"もっと",r:"もっと",m:"lebih lagi",p:"Adverbia",c:"Kata Keterangan"},{k:"もう",r:"もう",m:"sudah / lagi",p:"Adverbia",c:"Kata Keterangan"},{k:"まだ",r:"まだ",m:"masih / belum",p:"Adverbia",c:"Kata Keterangan"},{k:"また",r:"また",m:"lagi / juga",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"いつも",r:"いつも",m:"selalu",p:"Adverbia",c:"Kata Keterangan"},{k:"時々",r:"ときどき",m:"kadang-kadang",p:"Adverbia",c:"Kata Keterangan"},{k:"よく",r:"よく",m:"sering / baik",p:"Adverbia",c:"Kata Keterangan"},{k:"あまり",r:"あまり",m:"tidak terlalu (+ negatif)",p:"Adverbia",c:"Kata Keterangan"},{k:"全然",r:"ぜんぜん",m:"sama sekali tidak",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"はじめて",r:"はじめて",m:"untuk pertama kali",p:"Adverbia",c:"Kata Keterangan"},{k:"一緒に",r:"いっしょに",m:"bersama-sama",p:"Adverbia",c:"Kata Keterangan"},{k:"一人で",r:"ひとりで",m:"sendirian",p:"Adverbia",c:"Kata Keterangan"},{k:"急に",r:"きゅうに",m:"tiba-tiba",p:"Adverbia",c:"Kata Keterangan"},{k:"本当に",r:"ほんとうに",m:"sungguh / benar-benar",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"どうぞ",r:"どうぞ",m:"silakan",p:"Adverbia",c:"Kata Keterangan"},{k:"どうも",r:"どうも",m:"terima kasih / maaf",p:"Adverbia",c:"Kata Keterangan"},{k:"なぜ",r:"なぜ",m:"mengapa",p:"Adverbia",c:"Kata Keterangan"},{k:"どうして",r:"どうして",m:"kenapa / mengapa",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"早く",r:"はやく",m:"dengan cepat / segera",p:"Adverbia",c:"Kata Keterangan"},{k:"ゆっくり",r:"ゆっくり",m:"pelan-pelan",p:"Adverbia",c:"Kata Keterangan"},{k:"大体",r:"だいたい",m:"kira-kira / pada umumnya",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"どこ",r:"どこ",m:"di mana",p:"Adverbia",c:"Kata Keterangan"},{k:"どこか",r:"どこか",m:"di suatu tempat",p:"Adverbia",c:"Kata Keterangan"},{k:"どこも",r:"どこも",m:"di mana saja (+ negatif)",p:"Adverbia",c:"Kata Keterangan"},
+  {k:"いつ",r:"いつ",m:"kapan",p:"Adverbia",c:"Kata Keterangan"},{k:"いつか",r:"いつか",m:"suatu saat nanti",p:"Adverbia",c:"Kata Keterangan"},{k:"どのくらい",r:"どのくらい",m:"seberapa / berapa lama",p:"Adverbia",c:"Kata Keterangan"},
+
+  // WARNA & BENTUK
+  {k:"色",r:"いろ",m:"warna",p:"Nomina",c:"Warna & Bentuk"},{k:"赤",r:"あか",m:"merah",p:"Nomina",c:"Warna & Bentuk"},{k:"青",r:"あお",m:"biru / hijau",p:"Nomina",c:"Warna & Bentuk"},{k:"白",r:"しろ",m:"putih",p:"Nomina",c:"Warna & Bentuk"},{k:"黒",r:"くろ",m:"hitam",p:"Nomina",c:"Warna & Bentuk"},{k:"黄色",r:"きいろ",m:"kuning",p:"Nomina",c:"Warna & Bentuk"},{k:"緑",r:"みどり",m:"hijau",p:"Nomina",c:"Warna & Bentuk"},{k:"茶色",r:"ちゃいろ",m:"coklat",p:"Nomina",c:"Warna & Bentuk"},{k:"ピンク",r:"ピンク",m:"merah muda",p:"Nomina",c:"Warna & Bentuk"},{k:"オレンジ",r:"オレンジ",m:"oranye",p:"Nomina",c:"Warna & Bentuk"},{k:"灰色",r:"はいいろ",m:"abu-abu",p:"Nomina",c:"Warna & Bentuk"},{k:"紫",r:"むらさき",m:"ungu",p:"Nomina",c:"Warna & Bentuk"},
+  {k:"丸い",r:"まるい",m:"bulat",p:"Adjektiva",c:"Warna & Bentuk"},{k:"四角い",r:"しかくい",m:"kotak / persegi",p:"Adjektiva",c:"Warna & Bentuk"},{k:"三角",r:"さんかく",m:"segitiga",p:"Nomina",c:"Warna & Bentuk"},
+
+  // TRANSPORTASI
+  {k:"電車",r:"でんしゃ",m:"kereta listrik",p:"Nomina",c:"Transportasi"},{k:"電話",r:"でんわ",m:"telepon",p:"Nomina",c:"Transportasi"},{k:"バス",r:"バス",m:"bus",p:"Nomina",c:"Transportasi"},{k:"タクシー",r:"タクシー",m:"taksi",p:"Nomina",c:"Transportasi"},{k:"自転車",r:"じてんしゃ",m:"sepeda",p:"Nomina",c:"Transportasi"},{k:"自動車",r:"じどうしゃ",m:"mobil",p:"Nomina",c:"Transportasi"},{k:"車",r:"くるま",m:"mobil / kendaraan",p:"Nomina",c:"Transportasi"},{k:"飛行機",r:"ひこうき",m:"pesawat terbang",p:"Nomina",c:"Transportasi"},{k:"船",r:"ふね",m:"kapal",p:"Nomina",c:"Transportasi"},
+  {k:"地下鉄",r:"ちかてつ",m:"kereta bawah tanah / MRT",p:"Nomina",c:"Transportasi"},{k:"新幹線",r:"しんかんせん",m:"kereta cepat (Shinkansen)",p:"Nomina",c:"Transportasi"},
+  {k:"切符",r:"きっぷ",m:"tiket",p:"Nomina",c:"Transportasi"},{k:"時刻表",r:"じこくひょう",m:"jadwal keberangkatan",p:"Nomina",c:"Transportasi"},
+
+  // BENDA SEHARI-HARI
+  {k:"本",r:"ほん",m:"buku",p:"Nomina",c:"Benda Sehari-hari"},{k:"新聞",r:"しんぶん",m:"koran",p:"Nomina",c:"Benda Sehari-hari"},{k:"雑誌",r:"ざっし",m:"majalah",p:"Nomina",c:"Benda Sehari-hari"},{k:"手紙",r:"てがみ",m:"surat",p:"Nomina",c:"Benda Sehari-hari"},{k:"写真",r:"しゃしん",m:"foto",p:"Nomina",c:"Benda Sehari-hari"},{k:"映画",r:"えいが",m:"film",p:"Nomina",c:"Benda Sehari-hari"},{k:"音楽",r:"おんがく",m:"musik",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"テレビ",r:"テレビ",m:"televisi",p:"Nomina",c:"Benda Sehari-hari"},{k:"ラジオ",r:"ラジオ",m:"radio",p:"Nomina",c:"Benda Sehari-hari"},{k:"コンピュータ",r:"コンピュータ",m:"komputer",p:"Nomina",c:"Benda Sehari-hari"},{k:"カメラ",r:"カメラ",m:"kamera",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"服",r:"ふく",m:"pakaian",p:"Nomina",c:"Benda Sehari-hari"},{k:"帽子",r:"ぼうし",m:"topi",p:"Nomina",c:"Benda Sehari-hari"},{k:"靴",r:"くつ",m:"sepatu",p:"Nomina",c:"Benda Sehari-hari"},{k:"靴下",r:"くつした",m:"kaos kaki",p:"Nomina",c:"Benda Sehari-hari"},{k:"眼鏡",r:"めがね",m:"kacamata",p:"Nomina",c:"Benda Sehari-hari"},{k:"傘",r:"かさ",m:"payung",p:"Nomina",c:"Benda Sehari-hari"},{k:"かばん",r:"かばん",m:"tas",p:"Nomina",c:"Benda Sehari-hari"},{k:"財布",r:"さいふ",m:"dompet",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"机",r:"つくえ",m:"meja",p:"Nomina",c:"Benda Sehari-hari"},{k:"椅子",r:"いす",m:"kursi",p:"Nomina",c:"Benda Sehari-hari"},{k:"窓",r:"まど",m:"jendela",p:"Nomina",c:"Benda Sehari-hari"},{k:"ドア",r:"ドア",m:"pintu",p:"Nomina",c:"Benda Sehari-hari"},{k:"電気",r:"でんき",m:"listrik / lampu",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"鍵",r:"かぎ",m:"kunci",p:"Nomina",c:"Benda Sehari-hari"},{k:"時計",r:"とけい",m:"jam",p:"Nomina",c:"Benda Sehari-hari"},{k:"花瓶",r:"かびん",m:"vas bunga",p:"Nomina",c:"Benda Sehari-hari"},{k:"鏡",r:"かがみ",m:"cermin",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"紙",r:"かみ",m:"kertas",p:"Nomina",c:"Benda Sehari-hari"},{k:"鉛筆",r:"えんぴつ",m:"pensil",p:"Nomina",c:"Benda Sehari-hari"},{k:"ペン",r:"ペン",m:"pena",p:"Nomina",c:"Benda Sehari-hari"},
+  {k:"お金",r:"おかね",m:"uang",p:"Nomina",c:"Benda Sehari-hari"},{k:"円",r:"えん",m:"yen",p:"Nomina",c:"Benda Sehari-hari"},
+
+  // SEKOLAH & KERJA
+  {k:"授業",r:"じゅぎょう",m:"pelajaran / kelas",p:"Nomina",c:"Sekolah & Kerja"},{k:"宿題",r:"しゅくだい",m:"PR / pekerjaan rumah",p:"Nomina",c:"Sekolah & Kerja"},{k:"試験",r:"しけん",m:"ujian",p:"Nomina",c:"Sekolah & Kerja"},{k:"成績",r:"せいせき",m:"nilai / prestasi",p:"Nomina",c:"Sekolah & Kerja"},{k:"教室",r:"きょうしつ",m:"ruang kelas",p:"Nomina",c:"Sekolah & Kerja"},{k:"黒板",r:"こくばん",m:"papan tulis",p:"Nomina",c:"Sekolah & Kerja"},
+  {k:"仕事",r:"しごと",m:"pekerjaan",p:"Nomina",c:"Sekolah & Kerja"},{k:"会社",r:"かいしゃ",m:"perusahaan",p:"Nomina",c:"Sekolah & Kerja"},{k:"会議",r:"かいぎ",m:"rapat",p:"Nomina",c:"Sekolah & Kerja"},{k:"電話",r:"でんわ",m:"telepon",p:"Nomina",c:"Sekolah & Kerja"},
+  {k:"専門",r:"せんもん",m:"spesialisasi / jurusan",p:"Nomina",c:"Sekolah & Kerja"},{k:"趣味",r:"しゅみ",m:"hobi",p:"Nomina",c:"Sekolah & Kerja"},{k:"旅行",r:"りょこう",m:"perjalanan / wisata",p:"Nomina",c:"Sekolah & Kerja"},{k:"買い物",r:"かいもの",m:"belanja",p:"Nomina",c:"Sekolah & Kerja"},{k:"散歩",r:"さんぽ",m:"jalan-jalan santai",p:"Nomina",c:"Sekolah & Kerja"},
+  {k:"医者",r:"いしゃ",m:"dokter",p:"Nomina",c:"Sekolah & Kerja"},{k:"看護師",r:"かんごし",m:"perawat",p:"Nomina",c:"Sekolah & Kerja"},{k:"警察",r:"けいさつ",m:"polisi",p:"Nomina",c:"Sekolah & Kerja"},{k:"料理人",r:"りょうりにん",m:"koki / chef",p:"Nomina",c:"Sekolah & Kerja"},
+
+  // PARTIKEL & EKSPRESI
+  {k:"は",r:"は (wa)",m:"topik kalimat",p:"Partikel",c:"Partikel & Ekspresi"},{k:"が",r:"が (ga)",m:"subjek kalimat",p:"Partikel",c:"Partikel & Ekspresi"},{k:"を",r:"を (wo)",m:"objek langsung",p:"Partikel",c:"Partikel & Ekspresi"},{k:"に",r:"に (ni)",m:"tujuan / waktu / tempat",p:"Partikel",c:"Partikel & Ekspresi"},{k:"で",r:"で (de)",m:"tempat aksi / alat / cara",p:"Partikel",c:"Partikel & Ekspresi"},{k:"と",r:"と (to)",m:"dan / bersama",p:"Partikel",c:"Partikel & Ekspresi"},{k:"も",r:"も (mo)",m:"juga",p:"Partikel",c:"Partikel & Ekspresi"},{k:"の",r:"の (no)",m:"kepemilikan",p:"Partikel",c:"Partikel & Ekspresi"},{k:"から",r:"から (kara)",m:"dari / karena",p:"Partikel",c:"Partikel & Ekspresi"},{k:"まで",r:"まで (made)",m:"sampai / hingga",p:"Partikel",c:"Partikel & Ekspresi"},{k:"より",r:"より (yori)",m:"dari (perbandingan)",p:"Partikel",c:"Partikel & Ekspresi"},
+  {k:"はい",r:"はい",m:"ya / iya",p:"Partikel",c:"Partikel & Ekspresi"},{k:"いいえ",r:"いいえ",m:"tidak",p:"Partikel",c:"Partikel & Ekspresi"},{k:"ありがとう",r:"ありがとう",m:"terima kasih",p:"Partikel",c:"Partikel & Ekspresi"},{k:"すみません",r:"すみません",m:"permisi / maaf",p:"Partikel",c:"Partikel & Ekspresi"},{k:"ごめんなさい",r:"ごめんなさい",m:"maaf",p:"Partikel",c:"Partikel & Ekspresi"},{k:"おはよう",r:"おはよう",m:"selamat pagi",p:"Partikel",c:"Partikel & Ekspresi"},{k:"こんにちは",r:"こんにちは",m:"halo / selamat siang",p:"Partikel",c:"Partikel & Ekspresi"},{k:"こんばんは",r:"こんばんは",m:"selamat malam",p:"Partikel",c:"Partikel & Ekspresi"},{k:"おやすみ",r:"おやすみ",m:"selamat tidur",p:"Partikel",c:"Partikel & Ekspresi"},{k:"さようなら",r:"さようなら",m:"selamat tinggal",p:"Partikel",c:"Partikel & Ekspresi"},
+  {k:"どうぞよろしく",r:"どうぞよろしく",m:"senang berkenalan",p:"Partikel",c:"Partikel & Ekspresi"},{k:"いただきます",r:"いただきます",m:"sebelum makan",p:"Partikel",c:"Partikel & Ekspresi"},{k:"ごちそうさま",r:"ごちそうさま",m:"sesudah makan",p:"Partikel",c:"Partikel & Ekspresi"},{k:"お邪魔します",r:"おじゃまします",m:"permisi (masuk rumah)",p:"Partikel",c:"Partikel & Ekspresi"},
+  {k:"何",r:"なに/なん",m:"apa",p:"Partikel",c:"Partikel & Ekspresi"},{k:"誰",r:"だれ",m:"siapa",p:"Partikel",c:"Partikel & Ekspresi"},{k:"いくら",r:"いくら",m:"berapa harganya",p:"Partikel",c:"Partikel & Ekspresi"},{k:"いくつ",r:"いくつ",m:"berapa banyak",p:"Partikel",c:"Partikel & Ekspresi"},{k:"どれ",r:"どれ",m:"yang mana",p:"Partikel",c:"Partikel & Ekspresi"},{k:"どの",r:"どの",m:"yang mana (+ kata benda)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"どんな",r:"どんな",m:"seperti apa / bagaimana",p:"Partikel",c:"Partikel & Ekspresi"},
+  {k:"これ",r:"これ",m:"ini (dekat pembicara)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"それ",r:"それ",m:"itu (dekat lawan bicara)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"あれ",r:"あれ",m:"itu (jauh dari keduanya)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"ここ",r:"ここ",m:"di sini",p:"Partikel",c:"Partikel & Ekspresi"},{k:"そこ",r:"そこ",m:"di situ",p:"Partikel",c:"Partikel & Ekspresi"},{k:"あそこ",r:"あそこ",m:"di sana",p:"Partikel",c:"Partikel & Ekspresi"},
+  {k:"この",r:"この",m:"ini (+ kata benda)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"その",r:"その",m:"itu (+ kata benda)",p:"Partikel",c:"Partikel & Ekspresi"},{k:"あの",r:"あの",m:"itu (jauh, + kata benda)",p:"Partikel",c:"Partikel & Ekspresi"},
+];
+
+// Remove duplicate fish
+const seen = new Set();
+const VOCAB = VOCAB_DATA.filter(v => {
+  const key = v.k + v.c;
+  if(seen.has(key)) return false;
+  seen.add(key);
+  return true;
+});
+
+// ===================== STATE =====================
+let learned = new Set(JSON.parse(localStorage.getItem('n5-learned')||'[]'));
+let currentPage = 1;
+const PAGE_SIZE = 40;
+let filteredVocab = [...VOCAB];
+
+// FLASHCARD STATE
+let fcDeck = [];
+let fcIndex = 0;
+let fcKnow = 0;
+let fcAgain = 0;
+let fcFlipped = false;
+let fcCategory = 'all';
+
+// QUIZ STATE
+let quizMode = 'jp-id';
+let quizN = 10;
+let quizCat = 'all';
+let quizQuestions = [];
+let quizCurrent = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+// ===================== HELPERS =====================
+function saveLeaned() {
+  localStorage.setItem('n5-learned', JSON.stringify([...learned]));
+  updateStats();
+}
+
+function updateStats() {
+  const total = VOCAB.length;
+  const count = learned.size;
+  const pct = Math.round(count/total*100);
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-learned').textContent = count;
+  document.getElementById('stat-percent').textContent = pct+'%';
+  document.getElementById('header-progress-text').textContent = count+' dipelajari';
+  document.getElementById('header-progress-fill').style.width = pct+'%';
+}
+
+function getPosClass(pos) {
+  const map = { 'Nomina':'pos-noun','Verba':'pos-verb','Adjektiva':'pos-adj','Adverbia':'pos-adv','Partikel':'pos-part' };
+  return map[pos] || 'pos-other';
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+// ===================== PAGE NAV =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {beranda:0,kosakata:1,flashcard:2,quiz:3,kana:4};
+  if(map[name]!==undefined) tabs[map[name]]?.classList.add('active');
+  if(name==='kosakata') renderVocabPage();
+  if(name==='flashcard') initFlashcard();
+  if(name==='quiz') initQuizSetup();
+  if(name==='kana') renderKana();
+}
+
+// ===================== BERANDA =====================
+function renderBeranda() {
+  const grid = document.getElementById('category-grid');
+  const catCounts = {};
+  const catLearned = {};
+  VOCAB.forEach(v => {
+    catCounts[v.c] = (catCounts[v.c]||0)+1;
+    if(learned.has(v.k+'_'+v.c)) catLearned[v.c] = (catLearned[v.c]||0)+1;
+  });
+
+  grid.innerHTML = Object.entries(CATEGORIES).map(([cat,info]) => {
+    const total = catCounts[cat]||0;
+    const done = catLearned[cat]||0;
+    const pct = total ? Math.round(done/total*100) : 0;
+    return `<div class="cat-card" style="--cat-color:${info.color}" onclick="goToCat('${cat}')">
+      <span class="cat-emoji">${info.emoji}</span>
+      <div class="cat-name">${cat}</div>
+      <div class="cat-count">${total} kata · ${done} dipelajari</div>
+      <div class="cat-progress-bar"><div class="cat-progress-fill" style="width:${pct}%;background:${info.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function goToCat(cat) {
+  showPage('kosakata');
+  document.getElementById('cat-filter').value = cat;
+  filterVocab();
+}
+
+// ===================== KOSAKATA PAGE =====================
+function renderVocabPage() {
+  // Populate filters
+  const catSel = document.getElementById('cat-filter');
+  if(catSel.options.length === 1) {
+    Object.keys(CATEGORIES).forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat; opt.textContent = cat;
+      catSel.appendChild(opt);
+    });
+  }
+  filterVocab();
+}
+
+function filterVocab() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('cat-filter').value;
+  const pos = document.getElementById('pos-filter').value;
+  const status = document.getElementById('status-filter').value;
+
+  filteredVocab = VOCAB.filter(v => {
+    const matchQ = !q || v.k.includes(q)||v.r.toLowerCase().includes(q)||v.m.toLowerCase().includes(q);
+    const matchCat = cat==='all'||v.c===cat;
+    const matchPos = pos==='all'||v.p===pos;
+    const isLearned = learned.has(v.k+'_'+v.c);
+    const matchStatus = status==='all'||(status==='learned'&&isLearned)||(status==='notlearned'&&!isLearned);
+    return matchQ&&matchCat&&matchPos&&matchStatus;
+  });
+
+  currentPage = 1;
+  renderVocabGrid();
+}
+
+function resetFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('cat-filter').value = 'all';
+  document.getElementById('pos-filter').value = 'all';
+  document.getElementById('status-filter').value = 'all';
+  filterVocab();
+}
+
+function renderVocabGrid() {
+  const total = filteredVocab.length;
+  const totalPages = Math.ceil(total/PAGE_SIZE);
+  const start = (currentPage-1)*PAGE_SIZE;
+  const end = Math.min(start+PAGE_SIZE, total);
+  const items = filteredVocab.slice(start, end);
+
+  document.getElementById('vocab-count-info').textContent =
+    `Menampilkan ${start+1}–${end} dari ${total} kata`;
+  document.getElementById('vocab-count-badge').textContent = total+' kata';
+
+  if(items.length===0) {
+    document.getElementById('vocab-grid').innerHTML =
+      `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><p>Tidak ada kata yang ditemukan.</p></div>`;
+    document.getElementById('pagination').innerHTML='';
+    return;
+  }
+
+  document.getElementById('vocab-grid').innerHTML = items.map(v => {
+    const lid = v.k+'_'+v.c;
+    const isLearned = learned.has(lid);
+    return `<div class="vocab-card ${isLearned?'learned':''}">
+      <div class="vocab-card-top">
+        <div class="vocab-kanji">${v.k}</div>
+        <button class="vocab-learn-btn ${isLearned?'learned':''}" onclick="toggleLearn('${lid}',this)" title="${isLearned?'Hapus tandai':'Tandai dipelajari'}">
+          ${isLearned?'✓':'○'}
+        </button>
+      </div>
+      <div class="vocab-reading">${v.r}</div>
+      <div class="vocab-meaning">${v.m}</div>
+      <span class="vocab-pos ${getPosClass(v.p)}">${v.p}</span>
+    </div>`;
+  }).join('');
+
+  // Pagination
+  let pages = '';
+  for(let i=1;i<=totalPages;i++){
+    if(totalPages>10 && i>3 && i<totalPages-2 && Math.abs(i-currentPage)>1) {
+      if(i===4||i===totalPages-3) pages+='<span style="color:var(--text3);padding:0 4px">…</span>';
+      continue;
+    }
+    pages+=`<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  document.getElementById('pagination').innerHTML =
+    `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled style="opacity:0.3"':''}>‹</button>
+     ${pages}
+     <button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled style="opacity:0.3"':''}>›</button>`;
+}
+
+function goPage(p) {
+  const total = filteredVocab.length;
+  const totalPages = Math.ceil(total/PAGE_SIZE);
+  if(p<1||p>totalPages) return;
+  currentPage = p;
+  renderVocabGrid();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleLearn(lid, btn) {
+  if(learned.has(lid)) {
+    learned.delete(lid);
+    btn.classList.remove('learned');
+    btn.textContent='○';
+    btn.closest('.vocab-card').classList.remove('learned');
+  } else {
+    learned.add(lid);
+    btn.classList.add('learned');
+    btn.textContent='✓';
+    btn.closest('.vocab-card').classList.add('learned');
+  }
+  saveLeaned();
+  renderBeranda();
+}
+
+// ===================== FLASHCARD =====================
+function initFlashcard() {
+  const sel = document.getElementById('fc-category-select');
+  sel.innerHTML = `<button class="fc-cat-btn ${fcCategory==='all'?'active':''}" onclick="setFcCat('all',this)">Semua</button>` +
+    Object.keys(CATEGORIES).map(c=>`<button class="fc-cat-btn ${fcCategory===c?'active':''}" onclick="setFcCat('${c}',this)">${c}</button>`).join('');
+  buildFcDeck();
+}
+
+function setFcCat(cat, btn) {
+  fcCategory = cat;
+  document.querySelectorAll('.fc-cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildFcDeck();
+}
+
+function buildFcDeck() {
+  const pool = fcCategory==='all' ? VOCAB : VOCAB.filter(v=>v.c===fcCategory);
+  fcDeck = shuffle(pool);
+  fcIndex = 0; fcKnow = 0; fcAgain = 0;
+  renderFlashcard();
+}
+
+function shuffleFlashcards() {
+  fcDeck = shuffle(fcDeck);
+  fcIndex = 0;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  if(fcDeck.length===0) return;
+  const v = fcDeck[fcIndex % fcDeck.length];
+  fcFlipped = false;
+  document.getElementById('fc-inner').classList.remove('flipped');
+  document.getElementById('fc-kanji').textContent = v.k;
+  document.getElementById('fc-reading').textContent = v.r;
+  document.getElementById('fc-back-reading').textContent = v.r;
+  document.getElementById('fc-meaning').textContent = v.m;
+  const posTag = document.getElementById('fc-pos-tag');
+  posTag.textContent = v.p;
+  posTag.className = 'flashcard-pos-tag ' + getPosClass(v.p);
+  document.getElementById('fc-meta').textContent = `Klik kartu untuk membalik · Kategori: ${v.c}`;
+
+  const total = fcDeck.length;
+  const done = fcKnow + fcAgain;
+  document.getElementById('fc-progress-label').textContent = `${Math.min(fcIndex+1,total)} / ${total}`;
+  document.getElementById('fc-score-label').textContent = `✓ ${fcKnow}  ✗ ${fcAgain}`;
+  document.getElementById('fc-progress-fill').style.width = (done/total*100)+'%';
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcAnswer(know) {
+  if(know) { fcKnow++; const v=fcDeck[fcIndex%fcDeck.length]; learned.add(v.k+'_'+v.c); saveLeaned(); }
+  else fcAgain++;
+  fcIndex++;
+  if(fcIndex >= fcDeck.length) {
+    document.getElementById('fc-meta').textContent = `🎉 Selesai! Tahu: ${fcKnow} · Ulangi: ${fcAgain}. Shuffle untuk main lagi!`;
+    return;
+  }
+  renderFlashcard();
+}
+
+// ===================== QUIZ =====================
+function initQuizSetup() {
+  const catSel = document.getElementById('quiz-cat-select');
+  catSel.innerHTML = `<button class="quiz-mode-btn active" data-cat="all" onclick="setQuizCat(this,'all')">Semua</button>` +
+    Object.keys(CATEGORIES).map(c=>`<button class="quiz-mode-btn" data-cat="${c}" onclick="setQuizCat(this,'${c}')">${CATEGORIES[c].emoji} ${c}</button>`).join('');
+}
+
+function setQuizMode(btn, mode) {
+  quizMode = mode;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setQuizN(btn, n) {
+  quizN = n;
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setQuizCat(btn, cat) {
+  quizCat = cat;
+  document.querySelectorAll('[data-cat]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startQuiz() {
+  const pool = quizCat==='all' ? VOCAB : VOCAB.filter(v=>v.c===quizCat);
+  if(pool.length < 4) { alert('Kategori terlalu sedikit untuk kuis. Pilih kategori lain.'); return; }
+  quizQuestions = shuffle(pool).slice(0, Math.min(quizN, pool.length));
+  quizCurrent = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quiz-setup').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-game').style.display='block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if(quizCurrent >= quizQuestions.length) { showResult(); return; }
+  const q = quizQuestions[quizCurrent];
+  const total = quizQuestions.length;
+  document.getElementById('quiz-progress-text').textContent = `${quizCurrent+1} / ${total}`;
+  document.getElementById('quiz-score-badge').textContent = `Skor: ${quizScore}`;
+  document.getElementById('quiz-progress-fill').style.width = (quizCurrent/total*100)+'%';
+  document.getElementById('quiz-feedback').style.display='none';
+  document.getElementById('quiz-next-btn').style.display='none';
+  quizAnswered = false;
+
+  // Build options
+  const allPool = quizCat==='all' ? VOCAB : VOCAB.filter(v=>v.c===quizCat);
+  let wrongOpts = shuffle(allPool.filter(v=>v.k!==q.k)).slice(0,3);
+  let opts = shuffle([q, ...wrongOpts]);
+
+  if(quizMode==='jp-id') {
+    document.getElementById('quiz-q-type').textContent = 'Apa arti kata berikut?';
+    document.getElementById('quiz-q-word').textContent = q.k;
+    document.getElementById('quiz-q-hint').textContent = q.r;
+    document.getElementById('quiz-options').innerHTML = opts.map(o=>
+      `<button class="quiz-opt" onclick="answerQuiz(this,'${o.k}_${o.c}','${q.k}_${q.c}')">${o.m}</button>`).join('');
+  } else if(quizMode==='id-jp') {
+    document.getElementById('quiz-q-type').textContent = 'Pilih kata Jepang yang tepat:';
+    document.getElementById('quiz-q-word').style.fontSize='2rem';
+    document.getElementById('quiz-q-word').textContent = q.m;
+    document.getElementById('quiz-q-hint').textContent = '';
+    document.getElementById('quiz-options').innerHTML = opts.map(o=>
+      `<button class="quiz-opt" onclick="answerQuiz(this,'${o.k}_${o.c}','${q.k}_${q.c}')"><span style="font-family:Noto Sans JP,sans-serif;font-size:1.2rem">${o.k}</span><br><small style="color:var(--text3)">${o.r}</small></button>`).join('');
+  } else {
+    document.getElementById('quiz-q-type').textContent = 'Bagaimana cara membaca kanji ini?';
+    document.getElementById('quiz-q-word').textContent = q.k;
+    document.getElementById('quiz-q-hint').textContent = `(${q.m})`;
+    document.getElementById('quiz-options').innerHTML = opts.map(o=>
+      `<button class="quiz-opt" onclick="answerQuiz(this,'${o.k}_${o.c}','${q.k}_${q.c}')" style="font-family:Noto Sans JP,sans-serif">${o.r}</button>`).join('');
+  }
+  document.getElementById('quiz-q-word').style.fontSize='';
+}
+
+function answerQuiz(btn, chosen, correct) {
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const isCorrect = chosen===correct;
+  if(isCorrect) quizScore++;
+  document.querySelectorAll('.quiz-opt').forEach(b=>{
+    b.classList.add('disabled');
+    const id = b.getAttribute('onclick').match(/'([^']+)','[^']+'\)/)[1];
+    if(id===correct) b.classList.add('correct');
+    else if(id===chosen&&!isCorrect) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display='block';
+  fb.className='quiz-feedback '+(isCorrect?'correct':'wrong');
+  fb.textContent = isCorrect ? '✓ Benar!' : `✗ Salah. Jawaban: ${quizQuestions[quizCurrent].m} (${quizQuestions[quizCurrent].r})`;
+  document.getElementById('quiz-next-btn').style.display='block';
+}
+
+function nextQuestion() { quizCurrent++; renderQuestion(); }
+
+function showResult() {
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  const total = quizQuestions.length;
+  document.getElementById('result-num').textContent = `${quizScore}/${total}`;
+  const pct = Math.round(quizScore/total*100);
+  const labels = pct>=90?'Luar biasa! 🎌':pct>=70?'Bagus sekali! 👍':pct>=50?'Terus berlatih! 💪':'Ayo belajar lagi! 📚';
+  document.getElementById('result-label').textContent = labels;
+}
+
+function restartQuiz() {
+  document.getElementById('quiz-result').style.display='none';
+  startQuiz();
+}
+
+function backToSetup() {
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-setup').style.display='block';
+}
+
+// ===================== KANA =====================
+const HIRAGANA = [
+  {k:'あ',r:'a'},{k:'い',r:'i'},{k:'う',r:'u'},{k:'え',r:'e'},{k:'お',r:'o'},
+  {k:'か',r:'ka'},{k:'き',r:'ki'},{k:'く',r:'ku'},{k:'け',r:'ke'},{k:'こ',r:'ko'},
+  {k:'さ',r:'sa'},{k:'し',r:'shi'},{k:'す',r:'su'},{k:'せ',r:'se'},{k:'そ',r:'so'},
+  {k:'た',r:'ta'},{k:'ち',r:'chi'},{k:'つ',r:'tsu'},{k:'て',r:'te'},{k:'と',r:'to'},
+  {k:'な',r:'na'},{k:'に',r:'ni'},{k:'ぬ',r:'nu'},{k:'ね',r:'ne'},{k:'の',r:'no'},
+  {k:'は',r:'ha'},{k:'ひ',r:'hi'},{k:'ふ',r:'fu'},{k:'へ',r:'he'},{k:'ほ',r:'ho'},
+  {k:'ま',r:'ma'},{k:'み',r:'mi'},{k:'む',r:'mu'},{k:'め',r:'me'},{k:'も',r:'mo'},
+  {k:'や',r:'ya'},{k:'ゆ',r:'yu'},{k:'よ',r:'yo'},
+  {k:'ら',r:'ra'},{k:'り',r:'ri'},{k:'る',r:'ru'},{k:'れ',r:'re'},{k:'ろ',r:'ro'},
+  {k:'わ',r:'wa'},{k:'を',r:'wo'},{k:'ん',r:'n'},
+  {k:'が',r:'ga'},{k:'ぎ',r:'gi'},{k:'ぐ',r:'gu'},{k:'げ',r:'ge'},{k:'ご',r:'go'},
+  {k:'ざ',r:'za'},{k:'じ',r:'ji'},{k:'ず',r:'zu'},{k:'ぜ',r:'ze'},{k:'ぞ',r:'zo'},
+  {k:'だ',r:'da'},{k:'ぢ',r:'di'},{k:'づ',r:'du'},{k:'で',r:'de'},{k:'ど',r:'do'},
+  {k:'ば',r:'ba'},{k:'び',r:'bi'},{k:'ぶ',r:'bu'},{k:'べ',r:'be'},{k:'ぼ',r:'bo'},
+  {k:'ぱ',r:'pa'},{k:'ぴ',r:'pi'},{k:'ぷ',r:'pu'},{k:'ぺ',r:'pe'},{k:'ぽ',r:'po'},
+  {k:'きゃ',r:'kya'},{k:'きゅ',r:'kyu'},{k:'きょ',r:'kyo'},
+  {k:'しゃ',r:'sha'},{k:'しゅ',r:'shu'},{k:'しょ',r:'sho'},
+  {k:'ちゃ',r:'cha'},{k:'ちゅ',r:'chu'},{k:'ちょ',r:'cho'},
+  {k:'にゃ',r:'nya'},{k:'にゅ',r:'nyu'},{k:'にょ',r:'nyo'},
+  {k:'ひゃ',r:'hya'},{k:'ひゅ',r:'hyu'},{k:'ひょ',r:'hyo'},
+  {k:'みゃ',r:'mya'},{k:'みゅ',r:'myu'},{k:'みょ',r:'myo'},
+  {k:'りゃ',r:'rya'},{k:'りゅ',r:'ryu'},{k:'りょ',r:'ryo'},
+  {k:'ぎゃ',r:'gya'},{k:'ぎゅ',r:'gyu'},{k:'ぎょ',r:'gyo'},
+  {k:'じゃ',r:'ja'},{k:'じゅ',r:'ju'},{k:'じょ',r:'jo'},
+  {k:'びゃ',r:'bya'},{k:'びゅ',r:'byu'},{k:'びょ',r:'byo'},
+  {k:'ぴゃ',r:'pya'},{k:'ぴゅ',r:'pyu'},{k:'ぴょ',r:'pyo'},
+];
+const KATAKANA = [
+  {k:'ア',r:'a'},{k:'イ',r:'i'},{k:'ウ',r:'u'},{k:'エ',r:'e'},{k:'オ',r:'o'},
+  {k:'カ',r:'ka'},{k:'キ',r:'ki'},{k:'ク',r:'ku'},{k:'ケ',r:'ke'},{k:'コ',r:'ko'},
+  {k:'サ',r:'sa'},{k:'シ',r:'shi'},{k:'ス',r:'su'},{k:'セ',r:'se'},{k:'ソ',r:'so'},
+  {k:'タ',r:'ta'},{k:'チ',r:'chi'},{k:'ツ',r:'tsu'},{k:'テ',r:'te'},{k:'ト',r:'to'},
+  {k:'ナ',r:'na'},{k:'ニ',r:'ni'},{k:'ヌ',r:'nu'},{k:'ネ',r:'ne'},{k:'ノ',r:'no'},
+  {k:'ハ',r:'ha'},{k:'ヒ',r:'hi'},{k:'フ',r:'fu'},{k:'ヘ',r:'he'},{k:'ホ',r:'ho'},
+  {k:'マ',r:'ma'},{k:'ミ',r:'mi'},{k:'ム',r:'mu'},{k:'メ',r:'me'},{k:'モ',r:'mo'},
+  {k:'ヤ',r:'ya'},{k:'ユ',r:'yu'},{k:'ヨ',r:'yo'},
+  {k:'ラ',r:'ra'},{k:'リ',r:'ri'},{k:'ル',r:'ru'},{k:'レ',r:'re'},{k:'ロ',r:'ro'},
+  {k:'ワ',r:'wa'},{k:'ヲ',r:'wo'},{k:'ン',r:'n'},
+  {k:'ガ',r:'ga'},{k:'ギ',r:'gi'},{k:'グ',r:'gu'},{k:'ゲ',r:'ge'},{k:'ゴ',r:'go'},
+  {k:'ザ',r:'za'},{k:'ジ',r:'ji'},{k:'ズ',r:'zu'},{k:'ゼ',r:'ze'},{k:'ゾ',r:'zo'},
+  {k:'ダ',r:'da'},{k:'ヂ',r:'di'},{k:'ヅ',r:'du'},{k:'デ',r:'de'},{k:'ド',r:'do'},
+  {k:'バ',r:'ba'},{k:'ビ',r:'bi'},{k:'ブ',r:'bu'},{k:'ベ',r:'be'},{k:'ボ',r:'bo'},
+  {k:'パ',r:'pa'},{k:'ピ',r:'pi'},{k:'プ',r:'pu'},{k:'ペ',r:'pe'},{k:'ポ',r:'po'},
+];
+
+function renderKana() {
+  document.getElementById('hiragana-grid').innerHTML = HIRAGANA.map(h=>
+    `<div class="kana-cell"><span class="kana-big">${h.k}</span><div class="kana-rom">${h.r}</div></div>`).join('');
+  document.getElementById('katakana-grid').innerHTML = KATAKANA.map(h=>
+    `<div class="kana-cell"><span class="kana-big">${h.k}</span><div class="kana-rom">${h.r}</div></div>`).join('');
+}
+
+function showKana(type, tab) {
+  document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.inner-page').forEach(p=>p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('kana-'+type).classList.add('active');
+}
+
+// ===================== INIT =====================
+renderBeranda();
+updateStats();
+</script>
+</body>
+</html>
